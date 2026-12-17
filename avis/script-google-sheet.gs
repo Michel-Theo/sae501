@@ -1,5 +1,10 @@
 /* Reçoit les avis de avis.html et les ajoute dans l'onglet « Avis ».
    À coller dans Extensions > Apps Script, depuis le Google Sheet. */
+
+/**
+ * Limite les droits du script à ce Google Sheet, pas au reste du Drive.
+ * @OnlyCurrentDoc
+ */
 const NOTES = ['globale', 'commandes', 'transformation', 'graphismes', 'lisibilite', 'son'];
 const TEXTES = ['mode', 'comprehension', 'difficulte', 'forme', 'biome', 'epreuve', 'rejouer', 'moment', 'changer', 'bug', 'pseudo'];
 
