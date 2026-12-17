@@ -65,7 +65,7 @@ small{font-size:15px;font-weight:500;color:var(--soft)}
 .choix label:hover{background:var(--fold)}
 .choix label:has(:checked){background:var(--ink);color:var(--paper)}
 .choix label:has(:focus-visible){outline:3px solid var(--ember);outline-offset:2px}
-.choix .scene{width:100%;height:74px;background-position:left bottom;background-size:cover}
+.choix .scene{width:100%;height:92px;background-position:left bottom;background-size:cover}
 
 textarea,select,.pseudo{width:100%;margin-top:10px;padding:12px;font:inherit;font-size:17px;color:var(--ink);background:#fbf5e4;border:2px solid var(--ink);border-radius:0}
 textarea{min-height:92px;resize:vertical}
@@ -175,13 +175,13 @@ footer{padding:26px 16px 34px;color:var(--paper);display:flex;flex-wrap:wrap;jus
     <h2>Résultats</h2>
     <p id="total"></p>
     <div id="synthese"></div>
-    <div class="actions"><button class="go" id="csv" type="button">Télécharger en CSV</button><button id="vider" type="button">Effacer les avis</button></div>
+    <div class="actions"><button class="go" id="csv" type="button">Télécharger en CSV</button><button id="vider" type="button">Effacer les avis</button><button id="retour" type="button">Revenir au questionnaire</button></div>
   </div>
 </section>
 
 <footer>
   <a href="https://leocharlet.github.io/course-origami/">Rejouer à Origami</a>
-  <a href="#resultats" id="lien">Résultats (équipe)</a>
+  <a href="https://mmi24e13.mmi-troyes.fr/origami/">Site du jeu</a>
 </footer>
 
 <script>
@@ -215,9 +215,9 @@ const EPREUVES = {
 };
 const POSES = {Grenouille: 'grenouille/pose/attente', Avion: 'avion/pose/vol-plane', Bateau: 'bateau/pose/flotte', Renard: 'renard/pose/course'};
 const SCENES = {
-  'Le volcan': ['decor-volcan/3_volcan.png', '#f0662f'],
-  'Le tsunami': ['vagues/vague-2.png', '#a9c4ec'],
-  'La tornade': ['obstacles/tornade-de-fond_1.png', '#a7b5ac;background-size:contain;background-position:center;background-repeat:no-repeat']
+  'Le volcan': [IMAGES + 'decor-volcan/3_volcan.png', '#f0662f'],
+  'Le tsunami': ['img/tsunami.webp', '#3f6675'],
+  'La tornade': ['img/tornade.webp', '#5d6c86']
 };
 const TITRES = {mode: 'Mode de jeu', comprehension: 'Consignes comprises', difficulte: 'Difficulté', forme: 'Forme préférée', biome: 'Biome préféré', epreuve: 'Épreuve la plus dure', rejouer: 'Envie de rejouer'};
 const TEXTES = {moment: 'Meilleur moment', changer: 'À changer', bug: 'Bug'};
@@ -231,12 +231,13 @@ document.querySelector('[data-note]').innerHTML = etoiles('globale') + '<output 
 $('criteres').innerHTML = CRITERES.map(([id, nom, aide]) => `<fieldset><legend>${nom}</legend><div aria-hidden="true"><b>${nom}</b><small>${aide}</small></div><div class="etoiles">${etoiles(id)}</div></fieldset>`).join('');
 for (const zone of document.querySelectorAll('[data-choix]')) {
   const nom = zone.dataset.choix;
-  zone.innerHTML = CHOIX[nom].map(v => `<label>${nom === 'forme' ? `<span class="sprite" data-s="J1/${POSES[v]}" data-z=".85"></span>` : ''}${nom === 'biome' ? `<span class="scene" style="background-color:${SCENES[v][1]}" data-img="${SCENES[v][0]}"></span>` : ''}<input type="radio" name="${nom}" value="${v}">${v}</label>`).join('');
+  zone.innerHTML = CHOIX[nom].map(v => `<label>${nom === 'forme' ? `<span class="sprite" data-s="J1/${POSES[v]}" data-z=".85"></span>` : ''}${nom === 'biome' ? `<span class="scene" style="background-color:${SCENES[v][1]}" data-fond="${SCENES[v][0]}"></span>` : ''}<input type="radio" name="${nom}" value="${v}">${v}</label>`).join('');
 }
 $('epreuve').insertAdjacentHTML('beforeend', Object.entries(EPREUVES).map(([b, l]) => `<optgroup label="${b}">${l.map(e => `<option>${e}</option>`).join('')}</optgroup>`).join(''));
 
 /* ---------- Images du jeu (la page marche aussi sans elles) ---------- */
 for (const e of document.querySelectorAll('[data-img]')) e.style.backgroundImage = `url("${IMAGES}${e.dataset.img}")`;
+for (const e of document.querySelectorAll('[data-fond]')) e.style.backgroundImage = `url("${e.dataset.fond}")`;
 (async () => {
   const {sprites} = await (await fetch(IMAGES + 'manifest.json')).json();
   const [w, h] = sprites.cell, img = new Image();
@@ -306,13 +307,13 @@ function voir(vue) {
   for (const id of ['avis', 'merci', 'resultats']) $(id).hidden = id !== vue;
   document.querySelector('header').hidden = vue !== 'avis';
   if (vue !== 'resultats' && location.hash) history.replaceState(null, '', location.pathname + location.search);
-  $('lien').textContent = vue === 'resultats' ? 'Revenir au questionnaire' : 'Résultats (équipe)';
-  $('lien').href = vue === 'resultats' ? '#' : '#resultats';
   if (vue === 'resultats') resultats();
   scrollTo({top: 0, behavior: 'instant'});
   if (vue === 'merci') $('merci').querySelector('h2').focus({preventScroll: true});
 }
-$('lien').onclick = e => { e.preventDefault(); const r = $('resultats').hidden; if (r) history.replaceState(null, '', '#resultats'); voir(r ? 'resultats' : 'avis') };
+// Pas de lien public : l'équipe ouvre les résultats de l'appareil en ajoutant #resultats à l'adresse.
+addEventListener('hashchange', () => { if (location.hash === '#resultats') voir('resultats') });
+$('retour').onclick = () => voir('avis');
 
 /* ---------- Résultats ---------- */
 const el = (t, txt, parent) => { const e = document.createElement(t); e.textContent = txt; parent.append(e); return e };
