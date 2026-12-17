@@ -1,0 +1,6 @@
+# Dépôt de la SAE501 : on ne suit que les dossiers listés ici.
+# Pour ajouter un dossier (projet Unity, documents…), ajouter une ligne « !/nom-du-dossier/ ».
+/*
+!/.gitignore
+!/README.md
+!/site-react/
