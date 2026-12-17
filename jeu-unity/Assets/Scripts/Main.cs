@@ -94,10 +94,10 @@ public class Main : MonoBehaviour {
     G.phase = "title";
     StartCoroutine(Fetch());
   }
-  // test : l'adresse ...#fin=victoire|brule|detrempe|dechire ouvre directement l'écran de fin
+  // test : l'adresse ...#fin=victoire|brule|detrempe|dechire ouvre directement l'écran de fin (ajouter &j2 pour la version 2 joueurs)
   void Start() {
     string url = Application.absoluteURL ?? ""; int k = url.IndexOf("fin="); if (k < 0) return;
-    string kind = url.Substring(k + 4).Split('&')[0];
+    string kind = url.Substring(k + 4).Split('&')[0]; if (url.Contains("&j2")) G.mode = 2;
     G.C = G.BuildCourse(9, new[] { "fire", "water", "wind" }); G.players = new[] { G.MakePlayer(0, false), G.MakePlayer(1, G.mode == 1) };
     foreach (var p in G.players) {
       p.x = G.C.finish * .62f; p.time = 61.3f; p.endForm = p.i == 0 ? "grenouille" : "bateau";
@@ -474,14 +474,14 @@ public class Main : MonoBehaviour {
     Ui.Steps(2, 3); Gfx.Text("◄ ► choisir · ACTION valider · bouton bas-milieu / Échap : retour", 30, 706, 13, Gfx.WithA(PAPER, .8f), Gfx.Left, false);
   }
   void DrawScores() {
-    Ui.Draw("bg_scores"); DrawBoard(250, 160, 780, 440, neIds);
+    Ui.Draw("bg_scores"); DrawBoard(170, 160, 700, 440, neIds); AvisQr(1010, 400, 4.5f);
     Hint(attract ? "Appuie sur un bouton pour jouer !" : "ACTION : retour au menu", 694);
   }
   // tableau des scores sur le papier (borne Anatidae si disponible, sinon scores de cette machine)
   void DrawBoard(float x, float y, float w, float h, List<string> hl) {
     var hs = Anatidae.HighscoreManager.HasFetchedHighscores ? Anatidae.HighscoreManager.Highscores : null;
     float ry = y + 30; int maxR = 10; float rh = (h - 20) / maxR;
-    Gfx.Text(hs != null ? "Borne Anatidae" : fetching ? "Connexion à la borne…" : "Scores de cette machine", x + w, y - 6, 12, BROWN, Gfx.Right, false);
+    Gfx.Text(hs != null ? "Borne Anatidae" : fetching ? "Connexion à la borne…" : "Scores de cette machine", x + w, y + h + 22, 12, BROWN, Gfx.Right, false);
     if (hs != null) {
       var rows = hs.OrderByDescending(e => e.score).Take(maxR).ToList();
       if (rows.Count == 0) Gfx.Text("Aucun score pour l’instant. Sois le premier !", x + w / 2, ry + 40, 20, BROWN, Gfx.Center, false);
@@ -531,13 +531,59 @@ public class Main : MonoBehaviour {
     if (G.mode == 2) { Gfx.FillRect(300, 96, 150, 38, p.col.tag); Gfx.Text(p.entry ?? p.name, 375, 123, 20, Color.white, Gfx.Center); }
   }
   static void Val(string s, float cx) { Gfx.Text(s, cx, 522, 26, INK, Gfx.Center); }
+  // QR code vers la page d'avis https://mmi24f05.mmi-troyes.fr/origami/avis/ (version 3-L, généré hors ligne et relu pour vérification)
+  static readonly string[] QR_AVIS = {
+    "11111110001011001001101111111",
+    "10000010101000111110001000001",
+    "10111010000010110010101011101",
+    "10111010111011110100101011101",
+    "10111010010001001111101011101",
+    "10000010110110011100101000001",
+    "11111110101010101010101111111",
+    "00000000011100101000100000000",
+    "11111011110101010101010101010",
+    "10000101101011001101001010001",
+    "11001110001001111010100000000",
+    "01000000100010110000010011010",
+    "11111111111011100101000101100",
+    "00010000100000001011111010001",
+    "01110010110110010000100111100",
+    "11000100001100100000111000010",
+    "01100110100101111101010001100",
+    "10101101001010101001101110101",
+    "10010010110001111110110110100",
+    "10110100101010001000110100010",
+    "10110010111011100111111110111",
+    "00000000110001001110100011111",
+    "11111110111110011101101011100",
+    "10000010001100101011100010010",
+    "10111010110111100100111110101",
+    "10111010100010100010110001111",
+    "10111010100001010101101111110",
+    "10000010111100100010100111010",
+    "11111110101111011100000100100",
+  };
+  // carte « TON AVIS ? » avec le QR code ; m = taille d'un module (marge blanche de 4 modules autour)
+  static void AvisQr(float cx, float cy, float m) {
+    int n = QR_AVIS.Length; float q = (n + 8) * m, head = 30, foot = 26, h = head + q + foot, x = cx - q / 2, y = cy - h / 2;
+    Gfx.FillRect(x + 5, y + 7, q, h, Gfx.Rgba(0, 0, 0, .28f)); Gfx.FillRect(x, y, q, h, PAPER);
+    Gfx.FillRect(x, y, q, head, RED); Gfx.Text("TON AVIS ?", cx, y + 22, 18, PAPER, Gfx.Center);
+    Gfx.FillRect(x, y + head, q, q, Color.white);
+    float ox = x + 4 * m, oy = y + head + 4 * m;
+    for (int r = 0; r < n; r++) {
+      string row = QR_AVIS[r];
+      for (int c = 0; c < n;) { if (row[c] != '1') { c++; continue; } int c0 = c; while (c < n && row[c] == '1') c++; Gfx.FillRect(ox + c0 * m, oy + r * m, (c - c0) * m, m, Color.black); }
+    }
+    Gfx.Text("Scanne avec ton téléphone", cx, y + head + q + 18, 12, BROWN, Gfx.Center, false);
+  }
   void DrawResults() {
     var h = Humans(); var bt = ResButtons();
-    if (h.Length == 1) { DrawEnd(h[0]); if (EndKind(h[0]) == "victoire") Confetti(28, .9f); Ui.Btn(bt[0], resRow == 0, 490, 583); Ui.Btn(bt[1], resRow == 1, 800, 583); }
+    if (h.Length == 1) { DrawEnd(h[0]); if (EndKind(h[0]) == "victoire") Confetti(28, .9f); AvisQr(1135, 360, 5); Ui.Btn(bt[0], resRow == 0, 490, 583); Ui.Btn(bt[1], resRow == 1, 800, 583); }
     else {
       var w = nePs[0]; string title = w.state == "finished" ? (w.entry ?? w.name) + " GAGNE !" : "TOUT LE MONDE EST DÉCHIRÉ";
       Gfx.Text(title, 640, 92, 40, GOLD, Gfx.Center);
       for (int i = 0; i < 2; i++) { Gfx.Save(); Gfx.Translate(i * 640, 130); Gfx.Scale(.5f, .5f); DrawEnd(G.players[i]); Gfx.Restore(); }
+      AvisQr(640, 330, 5);
       Ui.Btn(bt[0], resRow == 0, 490, 600); Ui.Btn(bt[1], resRow == 1, 800, 600);
     }
     Hint("◄ ► choisir  ·  ACTION : valider", 700);

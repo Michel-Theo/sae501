@@ -16,6 +16,7 @@ Unity **6000.3.23f1**, pipeline intégré, cible **WebGL**.
 | `Assets/Resources/jeu/` | Éléments de jeu de la créa : rochers, flamme, lave, boule de feu, sol d'eau, cascade, tsunami, confettis… |
 | `Assets/Resources/img/` | Personnages (atlas), décors des 3 biomes, obstacles |
 | `Assets/Anatidae/` | Toolkit de la borne (scores, saisie du nom) |
+| `Assets/WebGLTemplates/Origami/` | Fichiers de la borne copiés dans le build : `info.json`, `thumbnail.png` (vignette avec le bandeau EN DEV) et, quand elle existera, la vidéo `attractmode.mp4` |
 | `ProjectSettings/InputManager.asset` | Axes et boutons de la borne (P1_B1 … P2_B6, P1_Start, Coin) |
 
 ## Commandes de la borne
@@ -44,4 +45,8 @@ unity run --no-tail --timeout 3000 --log-file sim.log . -- -executeMethod Origam
 
 Le build sort dans `Builds/CourseOrigami/` (index.html, Build/, info.json, thumbnail.png) : c'est ce dossier qu'on copie sur la borne.
 
-Raccourcis de test dans l'adresse du build : `#mg=riviere` (ou un autre nom d'épreuve) lance une course à cette épreuve, `#fin=victoire` (ou `brule`, `detrempe`, `dechire`) ouvre un écran de fin.
+Raccourcis de test dans l'adresse du build : `#mg=riviere` (ou un autre nom d'épreuve) lance une course à cette épreuve, `#fin=victoire` (ou `brule`, `detrempe`, `dechire`) ouvre un écran de fin, `#fin=victoire&j2` sa version 2 joueurs.
+
+## Avis des joueurs
+
+Les écrans de fin de course et des meilleurs scores affichent un QR code vers la page d'avis (https://mmi24f05.mmi-troyes.fr/origami/avis/). Le motif est stocké dans `QR_AVIS` (`Assets/Scripts/Main.cs`) et dessiné module par module. Si l'adresse change : `node Outils/qr.js "<nouvelle adresse>"` vérifie le code et écrit `qr_matrix.txt` (lignes à recopier dans `QR_AVIS`) et un aperçu `qr.svg` (adresse de 53 octets maximum).
