@@ -16,12 +16,12 @@ public static class Tex {
     foreach (var k in AssetData.VolY0.Keys) vol[k] = Resources.Load<Texture2D>("img/decor-volcan/" + k);
     for (int i = 0; i < 5; i++) vag[i] = Resources.Load<Texture2D>("img/vagues/vague-" + (i + 1));
     clouds = Resources.Load<Texture2D>("img/vagues/nuages");
-    laveCol = J("lave_collines"); feu = J("feu"); lave = J("lave"); splash = J("eclabousse"); cascade = J("cascade"); tsunami = J("tsunami");
+    laveCol = J("lave_collines"); feu = J("feu"); lave = J("lave"); coulee = J("coulee"); splash = J("eclabousse"); cascade = J("cascade"); tsunami = J("tsunami");
     for (int i = 0; i < 6; i++) rocher[i] = J("rocher" + (i + 1));
     boule = J("boule_feu"); solEau = J("sol_eau"); confetti = J("confetti");
   }
   // assets de la créa (volcan, eau)
-  public static Texture2D laveCol, feu, lave, splash, cascade, tsunami, boule, solEau, confetti; public static readonly Texture2D[] rocher = new Texture2D[6];
+  public static Texture2D laveCol, feu, lave, coulee, splash, cascade, tsunami, boule, solEau, confetti; public static readonly Texture2D[] rocher = new Texture2D[6];
   // boule de feu de la créa : centre de la tête (fraction de l'image) et direction de la traînée (radians, y vers le bas)
   public static readonly Vector2 BOULE_C = new Vector2(.30f, .69f); public const float BOULE_AX = -.872f;
   // boule de feu dont la traînée pointe dans la direction ang ; h = hauteur de l'image
@@ -623,7 +623,19 @@ public static class Rd {
   static readonly Color[] TH_WATER = { Gfx.Hex("#0e417e"), Gfx.Hex("#0b59a6"), Gfx.Hex("#1975c0"), Gfx.Hex("#4dbae7") };
   static void DrawThreat(Player p) {
     if (p.state == "trans") return; string bm = G.CurMG(p).biome; float tx = Sx(p, p.tx); if (tx < -260) return; float gy = Sy(p, 0), t = T;
-    if (bm == "fire") {
+    if (bm == "fire" && Tex.coulee) {
+      // coulée de lave de la créa (lave.svg) : le front avance en ondulant, une 2e coulée plus sombre suit, le corps de lave remplit derrière
+      var cl = Tex.coulee; float th = 300, tw = th * cl.width / cl.height, sw = 1 + .03f * Mathf.Sin(t * 2.6f), bob = Mathf.Sin(t * 1.9f) * 5;
+      float right = tx + 40 + Mathf.Sin(t * 2.2f) * 6, bot = gy + 26;
+      for (int l = 0; l < 3; l++) {
+        Gfx.Begin(); Gfx.MoveTo(-10, VH); float ex = right - tw * .78f - l * 30, y0 = gy - 120 + l * 34; Gfx.LineTo(-10, y0);
+        for (float y = y0; y <= VH; y += 14) Gfx.LineTo(ex + Mathf.Sin(y * .05f + t * (4 + l)) * 12 + Mathf.Sin(y * .13f - t * 3) * 7, y);
+        Gfx.LineTo(-10, VH); Gfx.Fill(TH_FIRE[l]);
+      }
+      float bh = th * .92f * (2 - sw); Gfx.Tint = new Color(.78f, .7f, .68f); Gfx.Image(cl, right - tw * 1.55f, bot - bh - bob * .6f, tw * .95f, bh); Gfx.Tint = Color.white;
+      Gfx.Image(cl, right - tw, bot - th * sw + bob, tw, th * sw);
+      if (Rnd() < .4f) p.parts.Add(new Part { x = p.tx - Rnd() * 60, y = Rnd() * 120, vx = -30 + Rnd() * 60, vy = 120 + Rnd() * 120, l = .8f, c = X("#ffb04a"), sz = 3 });
+    } else if (bm == "fire") {
       for (int l = 0; l < 4; l++) {
         Gfx.Begin(); Gfx.MoveTo(-10, VH); float ex = tx - l * 26; Gfx.LineTo(-10, gy - 150 + l * 30);
         for (float y = gy - 150 + l * 30; y <= VH; y += 14) Gfx.LineTo(ex + Mathf.Sin(y * .05f + t * (5 + l)) * 14 + Mathf.Sin(y * .13f - t * 3) * 8 + (y > gy ? 18 : 0), y);
