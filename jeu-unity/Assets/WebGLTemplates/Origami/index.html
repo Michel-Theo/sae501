@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{{ PRODUCT_NAME }}}</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#c{width:100%;height:100%;display:block;outline:none}
+#l{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;color:#efe3c8;font:600 15px system-ui,sans-serif;text-align:center}
+#b{height:8px;background:#3b1410;margin-top:10px}#f{height:100%;width:0;background:#e5641e}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="l">Course d'Origami · chargement…<div id="b"><div id="f"></div></div></div>
+<script>
+var s=document.createElement("script");
+s.src="Build/{{{ LOADER_FILENAME }}}";
+s.onload=function(){
+  createUnityInstance(document.querySelector("#c"),{
+    arguments:[],
+    dataUrl:"Build/{{{ DATA_FILENAME }}}",
+    frameworkUrl:"Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+    workerUrl:"Build/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+    codeUrl:"Build/{{{ CODE_FILENAME }}}",
+#endif
+#if MEMORY_FILENAME
+    memoryUrl:"Build/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+    symbolsUrl:"Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+    streamingAssetsUrl:"StreamingAssets",
+    companyName:{{{ JSON.stringify(COMPANY_NAME) }}},
+    productName:{{{ JSON.stringify(PRODUCT_NAME) }}},
+    productVersion:{{{ JSON.stringify(PRODUCT_VERSION) }}},
+    matchWebGLToCanvasSize:true,
+    devicePixelRatio:1
+  },function(p){document.querySelector("#f").style.width=(100*p)+"%"}).then(function(){
+    document.querySelector("#l").remove();document.querySelector("#c").focus();
+  }).catch(function(e){document.querySelector("#l").textContent="Erreur : "+e});
+};
+document.body.appendChild(s);
+window.addEventListener("keydown",function(e){if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code)>=0)e.preventDefault()});
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "Course d'Origami",
+  "description": "Course en écran partagé à travers volcan, tsunami et tornade. Change de forme (grenouille, avion, bateau, renard) au bon moment pour réussir les épreuves et distancer ton adversaire avant d'être rattrapé.",
+  "creator": "Leo Charlet",
+  "year": 2026,
+  "type": "Course / Arcade",
+  "players": "1-2",
+  "catchphrase": "Plie-toi en quatre !",
+  "config": {
+    "scoreType": "score",
+    "scoreSort": "desc"
+  }
+}
