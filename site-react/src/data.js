@@ -3,7 +3,7 @@ export const A = import.meta.env.BASE_URL + 'assets/'
 export const ORI = A + 'origamis/'
 
 export const LINKS = {
-  play: 'https://leocharlet.github.io/course-origami/',
+  play: 'https://leocharlet.github.io/course-origami-unity/',
   sparkly: 'https://sparkly.lbalocchi.fr/p/course-d-origami',
   youtube: 'https://youtu.be/27lrpAwGoN0',
 }
